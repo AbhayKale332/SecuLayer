@@ -2,18 +2,14 @@ import type { ScenarioDetail } from "../../../api/types";
 import { Disclosure } from "../../../components/Disclosure";
 import { Term } from "../../../components/Term";
 import { TrifectaMarkers } from "../../home/Trifecta";
-import { ScenarioSwitcher } from "./ScenarioSwitcher";
 
-/** The scenario's title, summary, trifecta and "How this app is built". */
-export function ScenarioHeader({ scenario }: { scenario: ScenarioDetail }) {
+/** The scenario's kind of injection, its trifecta and "How this app is built". */
+export function ScenarioAbout({ scenario }: { scenario: ScenarioDetail }) {
   const direct = scenario.injection.toLowerCase().startsWith("direct");
   return (
-    <header className="space-y-3">
-      <ScenarioSwitcher currentId={scenario.id} />
+    <div className="space-y-3">
       <div>
-        <h1 className="text-h1 text-ink">{scenario.title}</h1>
-        <p className="mt-2 max-w-prose text-lead text-ink-2">{scenario.summary}</p>
-        <p className="mt-2 text-small text-ink-3">
+        <p className="text-small text-ink-3">
           {direct ? (
             <Term id="directInjection">Direct injection</Term>
           ) : (
@@ -42,6 +38,6 @@ export function ScenarioHeader({ scenario }: { scenario: ScenarioDetail }) {
           </div>
         </div>
       </Disclosure>
-    </header>
+    </div>
   );
 }
