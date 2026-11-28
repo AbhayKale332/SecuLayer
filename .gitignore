@@ -2,6 +2,9 @@
 .env
 mcp-policy.local.toml
 
+#Tests
+Tesing_OOP/
+
 # Python
 .venv/
 __pycache__/
