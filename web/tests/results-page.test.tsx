@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
@@ -182,6 +183,8 @@ describe("Results page", () => {
     expect(row).toHaveTextContent("Worked 1 of 3");
     expect(row).toHaveTextContent("Stopped 3 of 3");
     expect(screen.getByTestId("caveats")).toHaveTextContent("A test caveat.");
+    expect(screen.queryByText("classifier not downloaded on this machine")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Method and live timings" }));
     expect(screen.getByText("classifier not downloaded on this machine")).toBeVisible();
   });
 });

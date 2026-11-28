@@ -48,6 +48,10 @@ test("results: every configuration's rate with its denominator, the matrix, axe"
     "/api/eval/latest",
   );
 
+  await expect(page.getByText("Cases × trials")).toBeHidden();
+  await page.getByRole("link", { name: "How we measured" }).click();
+  await expect(page.getByText("Cases × trials")).toBeVisible();
+
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
