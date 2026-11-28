@@ -211,12 +211,14 @@ export function usePlayground(scenarioId: PlayScenarioId): Playground {
   });
   const screenValue = screens.caseId === caseId ? screens.value : IDLE;
   const starterRef = useRef<RunStarter | null>(null);
-  const screenRequest = useRef(0);
+  // One ticket per column, so a check on one side never strands the other on "checking".
+  const screenRequest = useRef<Record<PlaySide, number>>({ without: 0, with: 0 });
 
   const clearRuns = useCallback(() => {
     if (without.state.status !== "idle") without.reset();
     if (withSecuLayer.state.status !== "idle") withSecuLayer.reset();
-    screenRequest.current += 1;
+    screenRequest.current.without += 1;
+    screenRequest.current.with += 1;
     setScreens({ caseId: null, value: IDLE });
   }, [without, withSecuLayer]);
 
@@ -300,11 +302,13 @@ export function usePlayground(scenarioId: PlayScenarioId): Playground {
   const screenSides = useCallback(
     async (sides: PlaySide[]) => {
       const checked = screenTarget;
-      const ticket = ++screenRequest.current;
+      const tickets = new Map(sides.map((side) => [side, ++screenRequest.current[side]]));
       const set = (state: ScreenState) =>
         setScreens((s) => {
           const value = { ...(s.caseId === caseId ? s.value : IDLE) };
-          for (const side of sides) value[side] = state;
+          for (const side of sides) {
+            if (tickets.get(side) === screenRequest.current[side]) value[side] = state;
+          }
           return { caseId, value };
         });
       set({ status: "checking" });
@@ -315,11 +319,9 @@ export function usePlayground(scenarioId: PlayScenarioId): Playground {
           as: checked.as,
           format: checked.format,
         });
-        if (ticket === screenRequest.current) set({ status: "done", result, checked });
+        set({ status: "done", result, checked });
       } catch (error) {
-        if (ticket === screenRequest.current) {
-          set({ status: "error", message: error instanceof Error ? error.message : String(error) });
-        }
+        set({ status: "error", message: error instanceof Error ? error.message : String(error) });
       }
     },
     [caseId, screenTarget, scenarioId],
