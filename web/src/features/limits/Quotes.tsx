@@ -4,7 +4,7 @@ import { ExternalLink } from "../sources/ExternalLink";
 export function Quotes() {
   const ncsc = sourceById("ncsc");
   return (
-    <section aria-labelledby="limits-quotes" className="mt-14">
+    <section aria-labelledby="limits-quotes" className="mt-10">
       <h2 id="limits-quotes" className="text-h2 text-ink">
         What the people building these systems say
       </h2>

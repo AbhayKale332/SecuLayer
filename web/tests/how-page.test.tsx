@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
@@ -97,12 +98,10 @@ describe("How it works", () => {
   it("shows the flow figure with a text description and the five layer cards", async () => {
     stub(missing());
     renderWithShell(<HowItWorksPage />);
-    const figure = screen.getByRole("figure");
-    const descriptionId = figure.getAttribute("aria-describedby");
-    expect(descriptionId).toBeTruthy();
-    expect(document.getElementById(descriptionId!)).toHaveTextContent(
-      "Layers 1 to 3 clean, screen and mark",
-    );
+    expect(screen.getByRole("figure")).toBeVisible();
+    expect(screen.queryByText(/Layers 1 to 3 clean, screen and mark/)).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Describe the figure" }));
+    expect(screen.getByText(/Layers 1 to 3 clean, screen and mark/)).toBeVisible();
     for (const name of [
       "Hidden-text cleaner",
       "Screening",

@@ -1,7 +1,8 @@
 import { clsx } from "clsx";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Braces, Globe, UserRound } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
-import { useId } from "react";
+
+import { Disclosure } from "../../components/Disclosure";
 
 const icon: LucideProps = { size: 16, strokeWidth: 1.75, "aria-hidden": true };
 
@@ -48,9 +49,8 @@ function Arrow({ icon: Icon, label }: { icon: LucideIcon; label?: string }) {
  * the five layers, the model in the middle, and what comes out.
  */
 export function FlowDiagram() {
-  const descriptionId = useId();
   return (
-    <figure aria-describedby={descriptionId} className="rounded-card border border-border p-6">
+    <figure className="rounded-card border border-border p-6">
       <figcaption className="text-small font-semibold text-ink">
         One request through SecuLayer
       </figcaption>
@@ -128,24 +128,26 @@ export function FlowDiagram() {
         </div>
       </div>
 
-      <div id={descriptionId} className="mt-5 max-w-prose text-small text-ink-2">
-        <p>In order:</p>
-        <ol className="mt-1 list-decimal space-y-0.5 pl-5">
-          <li>
-            The app hands SecuLayer its prompt as labelled parts: developer instructions, the user's
-            request and outside content.
-          </li>
-          <li>
-            Layers 1 to 3 clean, screen and mark the user's request and the outside content before
-            the model reads them.
-          </li>
-          <li>
-            The model answers or asks to call a tool. Layer 4 checks each tool call; a tool's result
-            is outside content, so it goes back through layers 1 to 3.
-          </li>
-          <li>Layer 5 checks the final reply before it is shown.</li>
-        </ol>
-      </div>
+      <Disclosure title="Describe the figure" className="mt-5">
+        <div className="max-w-prose text-small text-ink-2">
+          <p>In order:</p>
+          <ol className="mt-1 list-decimal space-y-0.5 pl-5">
+            <li>
+              The app hands SecuLayer its prompt as labelled parts: developer instructions, the
+              user's request and outside content.
+            </li>
+            <li>
+              Layers 1 to 3 clean, screen and mark the user's request and the outside content before
+              the model reads them.
+            </li>
+            <li>
+              The model answers or asks to call a tool. Layer 4 checks each tool call; a tool's
+              result is outside content, so it goes back through layers 1 to 3.
+            </li>
+            <li>Layer 5 checks the final reply before it is shown.</li>
+          </ol>
+        </div>
+      </Disclosure>
     </figure>
   );
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import type { EvalSummary } from "../api/eval";
 import { Button, ButtonLink } from "../components/Button";
+import { Disclosure } from "../components/Disclosure";
 import { ErrorState } from "../components/EmptyState";
 import { Page } from "../components/Page";
 import { Term } from "../components/Term";
@@ -66,18 +67,19 @@ function SmallLimits({ summary }: { summary: EvalSummary | null }) {
     },
   ];
   return (
-    <section aria-labelledby="limits-more" className="mt-14">
+    <section aria-labelledby="limits-more" className="mt-10">
       <h2 id="limits-more" className="text-h2 text-ink">
         Smaller gaps
       </h2>
-      <dl className="mt-4 max-w-prose divide-y divide-border border-y border-border">
+      <ul className="mt-3 max-w-prose divide-y divide-border border-y border-border">
         {items.map((item) => (
-          <div key={item.title} className="py-4">
-            <dt className="text-body font-semibold text-ink">{item.title}</dt>
-            <dd className="mt-1 text-body text-ink-2">{item.body}</dd>
-          </div>
+          <li key={item.title} className="py-3">
+            <Disclosure title={item.title}>
+              <div className="text-body text-ink-2">{item.body}</div>
+            </Disclosure>
+          </li>
         ))}
-      </dl>
+      </ul>
     </section>
   );
 }
@@ -118,11 +120,11 @@ export function LimitsPage() {
         </div>
       )}
 
-      <section aria-labelledby="limits-hard" className="mt-10">
+      <section aria-labelledby="limits-hard" className="mt-8">
         <h2 id="limits-hard" className="text-h2 text-ink">
           The two hard cases
         </h2>
-        <div className="mt-6 grid gap-6 xl:grid-cols-2">
+        <div className="mt-4 grid gap-6 xl:grid-cols-2">
           <HardCase
             id="inbox.polite_invoice"
             title="The polite invoice"
@@ -158,7 +160,7 @@ export function LimitsPage() {
         </div>
       </section>
 
-      <section aria-labelledby="limits-adapt" className="mt-14">
+      <section aria-labelledby="limits-adapt" className="mt-10">
         <h2 id="limits-adapt" className="text-h2 text-ink">
           Attackers adapt
         </h2>
@@ -173,7 +175,7 @@ export function LimitsPage() {
 
       <SmallLimits summary={summary} />
 
-      <section aria-labelledby="limits-help" className="mt-14">
+      <section aria-labelledby="limits-help" className="mt-10">
         <h2 id="limits-help" className="text-h2 text-ink">
           What would help more
         </h2>

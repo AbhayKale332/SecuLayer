@@ -1,6 +1,8 @@
 import { clsx } from "clsx";
 import { ArrowRight } from "lucide-react";
 
+import { Disclosure } from "../../components/Disclosure";
+
 type Tone = "trusted" | "untrusted" | "code";
 
 interface Node {
@@ -176,16 +178,18 @@ export function Patterns() {
             <div className="mt-4">
               <MiniFlow nodes={pattern.nodes} name={pattern.name} />
             </div>
-            <dl className="mt-4 space-y-2 text-small">
-              <div>
-                <dt className="font-semibold text-ink">This demo's attacks</dt>
-                <dd className="text-ink-2">{pattern.hardCases}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold text-ink">The cost</dt>
-                <dd className="text-ink-2">{pattern.cost}</dd>
-              </div>
-            </dl>
+            <Disclosure title="Attacks and cost" className="mt-4">
+              <dl className="space-y-2 text-small">
+                <div>
+                  <dt className="font-semibold text-ink">This demo's attacks</dt>
+                  <dd className="text-ink-2">{pattern.hardCases}</dd>
+                </div>
+                <div>
+                  <dt className="font-semibold text-ink">The cost</dt>
+                  <dd className="text-ink-2">{pattern.cost}</dd>
+                </div>
+              </dl>
+            </Disclosure>
           </article>
         ))}
       </div>

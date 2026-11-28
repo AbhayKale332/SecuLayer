@@ -7,6 +7,9 @@ import { ofRuns, percent } from "../results/format";
 import { useEvalSummary, type EvalState } from "../results/useEvalSummary";
 import { LAYER_GUIDES, type LayerGuide } from "./content";
 
+const INPUT_NOTE =
+  "Attack runs (observe-only over configuration A) in which it would have intervened.";
+
 function Measured({ guide, state }: { guide: LayerGuide; state: EvalState }) {
   if (state.status === "loading") {
     return <p className="text-small text-ink-3">Loading the measured results…</p>;
@@ -53,6 +56,7 @@ function MeasuredLine({ layer }: { layer: LayerResult }) {
     );
   }
   if (!layer.caught) return <>{layer.note}</>;
+  const note = layer.note.replace(INPUT_NOTE, "").trim();
   const name = layer.label.replace(/^Screening: /, "");
   return (
     <>
@@ -62,7 +66,7 @@ function MeasuredLine({ layer }: { layer: LayerResult }) {
       <span className="font-semibold text-ink tabular-nums">
         {percent(layer.caught.rate)} ({ofRuns(layer.caught)})
       </span>
-      <span className="block text-ink-3">{layer.note}</span>
+      {note && <span className="block text-ink-3">{note}</span>}
     </>
   );
 }
@@ -71,7 +75,7 @@ function MeasuredLine({ layer }: { layer: LayerResult }) {
 export function LayerCards() {
   const state = useEvalSummary();
   return (
-    <ol className="space-y-6">
+    <ol className="space-y-4">
       {LAYER_GUIDES.map((guide) => (
         <li key={guide.id}>
           <article
