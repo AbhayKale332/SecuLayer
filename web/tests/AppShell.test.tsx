@@ -185,7 +185,9 @@ describe("AppShell", () => {
     const exit = screen.getByRole("link", { name: "Exit scenario" });
     expect(exit).toHaveAttribute("href", "/play");
     await user.click(exit);
-    expect(await screen.findByRole("heading", { level: 1, name: "Pick your target" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pick your target" }),
+    ).toBeVisible();
   });
 
   it("leaves a scenario with Escape", async () => {
@@ -193,7 +195,9 @@ describe("AppShell", () => {
     renderAt("/play/inbox");
     await screen.findByRole("heading", { level: 1, name: "Inbox assistant" });
     await user.keyboard("{Escape}");
-    expect(await screen.findByRole("heading", { level: 1, name: "Pick your target" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pick your target" }),
+    ).toBeVisible();
     expect(screen.getByTestId("location")).toHaveTextContent("/play");
   });
 });
