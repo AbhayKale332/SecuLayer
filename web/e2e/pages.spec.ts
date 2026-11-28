@@ -5,7 +5,7 @@ import { expectCleanAxe, guardNetwork, SCREENSHOTS } from "./helpers";
 /** The explainer pages: each loads, scans clean and fits the laptop. */
 const PAGES: [string, string, string][] = [
   ["/", "Prompt injection, shown and stopped", "home"],
-  ["/play", "Pick a scenario", "play"],
+  ["/play", "Pick your target", "play"],
   ["/how", "How SecuLayer works", "how"],
   ["/sources", "Sources", "sources"],
 ];

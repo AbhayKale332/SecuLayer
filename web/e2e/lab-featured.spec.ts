@@ -118,7 +118,7 @@ test("keyboard only: the featured flow with Tab, arrows, Enter and Space", async
   await page.goto("/");
   await tabTo(page, page.getByRole("link", { name: "Hijack an agent" }));
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick a scenario");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick your target");
   await tabTo(page, page.getByRole("link", { name: "Inbox assistant" }));
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inbox assistant");

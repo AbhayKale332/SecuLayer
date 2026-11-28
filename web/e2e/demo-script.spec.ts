@@ -43,7 +43,7 @@ test("presenter demo from home to results using the keyboard", async ({ page }) 
   await page.goto("/");
   await activate(page, page.getByRole("button", { name: "Large text" }));
   await activate(page, page.getByRole("link", { name: "Hijack an agent" }));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick a scenario");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick your target");
   await activate(page, page.getByRole("link", { name: "Inbox assistant" }));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inbox assistant");
   await activate(page, page.getByRole("switch", { name: "Show what the agent sees" }));
@@ -88,7 +88,7 @@ test("presenter demo from home to results using the keyboard", async ({ page }) 
   }
 
   await activate(page, page.getByRole("link", { name: "Exit scenario" }));
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick a scenario");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick your target");
   await activate(page, page.getByRole("link", { name: /HelpDesk/ }));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("HelpDesk");
   await selectCase(page, page.getByRole("radio", { name: /The fake policy/ }));
@@ -103,7 +103,7 @@ test("presenter demo from home to results using the keyboard", async ({ page }) 
   }
   // Escape leaves the scenario; the back link leads home, where the top bar has Results.
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick a scenario");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick your target");
   await activate(page, page.getByRole("link", { name: /SecuLayer home/ }));
   await activate(
     page,

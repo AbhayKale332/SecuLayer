@@ -21,7 +21,7 @@ test("foundation screens: home, the picker and a scenario with the reveal on", a
   await page.screenshot({ path: `${SCREENSHOTS}foundation-home.png` });
 
   await page.getByRole("link", { name: "Hijack an agent" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick a scenario");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick your target");
   await expect(page.getByRole("main").getByRole("link")).toHaveCount(4);
   await page.screenshot({ path: `${SCREENSHOTS}foundation-play.png`, fullPage: true });
 

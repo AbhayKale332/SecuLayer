@@ -127,6 +127,9 @@
   --shadow-glow-danger: 0 0 0 1px var(--color-danger-border), 0 0 24px rgb(255 77 90 / 0.3);
   --shadow-glow-outside: 0 0 0 1px var(--color-outside-border), 0 0 24px rgb(255 176 46 / 0.24);
 
+  /* The red glow around the hijacked parts of the picker's SVG scenes */
+  --drop-shadow-art-danger: 0 0 5px var(--color-danger-solid);
+
   /* Layout */
   --container-content: 82.5rem;
   --container-prose: 72ch;
