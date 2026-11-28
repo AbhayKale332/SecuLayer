@@ -2,6 +2,10 @@
 # The build job compiles the frontend, exports requirements.txt from uv.lock, smoke-tests
 # the package and uploads it. Azure's Oryx build (SCM_DO_BUILD_DURING_DEPLOYMENT=true)
 # then installs requirements.txt on the server, and the startup command runs uvicorn from src/.
+#
+# Only akashch1512/SecuLayer holds the Azure OIDC secrets, so the jobs run only there.
+# Upstream and other forks have no credentials and skip the workflow instead of failing.
+# Merges upstream reach the site once that fork's master is synced.
 
 name: Build and deploy Python app to Azure Web App - seculayer-abc94b24
 
@@ -17,6 +21,7 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 'akashch1512/SecuLayer'
     runs-on: ubuntu-latest
     permissions:
       contents: read # Required for actions/checkout
