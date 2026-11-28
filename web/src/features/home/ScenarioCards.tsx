@@ -17,7 +17,7 @@ function plural(n: number, one: string, many: string): string {
 
 function ScenarioCard({ scenario }: { scenario: ScenarioSummary }) {
   return (
-    <li className="relative flex flex-col gap-3 rounded-card border border-border p-6 transition-colors duration-(--duration-hover) ease-standard hover:border-border-strong">
+    <li className="relative flex flex-col gap-3 rounded-card border border-border p-6 transition-colors duration-(--duration-hover) ease-standard hover:border-border-strong has-[a:focus-visible]:border-accent">
       <h3 className="text-h3 text-ink">
         <Link
           to={`/lab/${scenario.id}`}

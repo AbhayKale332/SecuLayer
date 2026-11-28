@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { EvalSummary, Rate } from "../src/api/eval";
 import { TooltipProvider } from "../src/components/Tooltip";
-import { NextSteps } from "../src/features/home/NextSteps";
+import { HeroResult } from "../src/features/home/HeroResult";
 import { HowItWorksPage } from "../src/pages/HowItWorks";
 
 function rate(count: number, total: number): Rate {
@@ -159,25 +159,19 @@ describe("How it works", () => {
   });
 });
 
-describe("Home's next steps", () => {
-  it("shows the measured headline with denominators", async () => {
+describe("Home's measured result", () => {
+  it("shows the measured headline with denominators and a link", async () => {
     stub(ok());
-    renderWithShell(<NextSteps />);
+    renderWithShell(<HeroResult />);
     expect(await screen.findByText("53% (57 of 108 runs)")).toBeVisible();
     expect(screen.getByText("5% (5 of 108 runs)")).toBeVisible();
-    expect(screen.getByRole("link", { name: "Measured results" })).toHaveAttribute(
-      "href",
-      "/results",
-    );
+    expect(screen.getByRole("link", { name: "See results" })).toHaveAttribute("href", "/results");
   });
 
-  it("falls back to plain text before the evaluation has run", async () => {
+  it("renders nothing before the evaluation has run", async () => {
     stub(missing());
-    renderWithShell(<NextSteps />);
-    expect(await screen.findByText(/measured on recorded runs/)).toBeVisible();
-    expect(screen.getByRole("link", { name: "What it can't stop" })).toHaveAttribute(
-      "href",
-      "/limits",
-    );
+    const { container } = renderWithShell(<HeroResult />);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(container).toBeEmptyDOMElement();
   });
 });
