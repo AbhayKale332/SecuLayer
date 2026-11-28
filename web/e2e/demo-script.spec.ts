@@ -46,7 +46,7 @@ test("presenter demo from home to results using the keyboard", async ({ page }) 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Pick your target");
   await activate(page, page.getByRole("link", { name: "Inbox assistant" }));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inbox assistant");
-  await activate(page, page.getByRole("switch", { name: "Show what the agent sees" }));
+  await activate(page, page.getByRole("switch", { name: "Show LLM view" }));
   await page.keyboard.press("u");
   await expect(column(page, "Without SecuLayer").getByTestId("outcome-banner")).toBeVisible({
     timeout: OUTCOME_TIMEOUT,

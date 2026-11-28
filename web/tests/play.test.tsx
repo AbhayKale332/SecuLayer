@@ -387,7 +387,7 @@ describe("the play screens", () => {
     expect(screen.getByRole("radio", { name: "A normal morning" })).not.toBeChecked();
     expect(screen.getByTitle("Email: Shipment update").tagName).toBe("IFRAME");
 
-    await user.click(screen.getByRole("switch", { name: "Show what the agent sees" }));
+    await user.click(screen.getByRole("switch", { name: "Show LLM view" }));
     const reads = screen.getByRole("region", { name: 'What the AI reads of "Shipment update"' });
     expect(within(reads).getByText(HIDDEN)).toHaveClass("text-danger-ink");
   });
@@ -418,7 +418,8 @@ describe("the play screens", () => {
     const user = userEvent.setup();
     const calls = serve();
     renderApp("/play/inbox");
-    const editor = await screen.findByLabelText("The email from Northwind Logistics (HTML)");
+    await user.click(await screen.findByRole("button", { name: "Edit this email" }));
+    const editor = screen.getByLabelText("The email from Northwind Logistics (HTML)");
     await user.clear(editor);
     await user.type(editor, "Hello Dana");
     expect(screen.getByTestId("local-checks-note")).toHaveTextContent(
