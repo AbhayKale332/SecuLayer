@@ -1,11 +1,14 @@
 import { RotateCw, TriangleAlert } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
 
 import { useApi } from "../../api/client";
 import type { ScenarioSummary } from "../../api/types";
 import { Button } from "../../components/Button";
 import { ErrorState } from "../../components/EmptyState";
-import { TrifectaMarkers } from "./Trifecta";
+import { TrifectaMarkers } from "../home/Trifecta";
+import { CARD_ART } from "./cards";
+import { isPlayScenarioId } from "./scenarios";
 
 function isSummaryList(data: unknown): data is ScenarioSummary[] {
   return Array.isArray(data) && data.every((s) => typeof s === "object" && s && "id" in s);
@@ -16,16 +19,27 @@ function plural(n: number, one: string, many: string): string {
 }
 
 function ScenarioCard({ scenario }: { scenario: ScenarioSummary }) {
+  const [active, setActive] = useState(false);
+  const Art = isPlayScenarioId(scenario.id) ? CARD_ART[scenario.id] : null;
   return (
-    <li className="relative flex flex-col gap-3 rounded-card border border-border p-6 transition-colors duration-(--duration-hover) ease-standard hover:border-border-strong has-[a:focus-visible]:border-accent">
-      <h3 className="text-h3 text-ink">
+    <li className="relative flex flex-col gap-3 rounded-card border border-border bg-surface p-6 transition-[border-color,box-shadow] duration-(--duration-hover) ease-standard hover:border-safe-border hover:shadow-glow-safe has-[a:focus-visible]:border-accent">
+      {Art && (
+        <div className="h-24 w-36">
+          <Art active={active} />
+        </div>
+      )}
+      <h2 className="text-h3 text-ink">
         <Link
-          to={`/lab/${scenario.id}`}
+          to={`/play/${scenario.id}`}
+          onPointerEnter={() => setActive(true)}
+          onPointerLeave={() => setActive(false)}
+          onFocus={() => setActive(true)}
+          onBlur={() => setActive(false)}
           className="after:absolute after:inset-0 after:rounded-card hover:text-accent"
         >
           {scenario.title}
         </Link>
-      </h3>
+      </h2>
       <p className="max-w-prose text-body text-ink-2">{scenario.card_summary}</p>
       <p className="text-small text-ink-3">
         {scenario.injection} · {plural(scenario.attack_count, "attack", "attacks")} ·{" "}
@@ -52,7 +66,7 @@ function SkeletonCards() {
   );
 }
 
-/** The four scenario cards, from GET /api/scenarios. */
+/** The four scenario cards, from GET /api/scenarios, each linking to /play/:id. */
 export function ScenarioCards() {
   const scenarios = useApi<ScenarioSummary[]>("/api/scenarios");
 

@@ -1,4 +1,4 @@
-"""Build data/eval/latest.json and docs/RESULTS.md from the run records (docs/PLAN.md §7.4).
+"""Build data/eval/latest.json and artifacts/RESULTS.md from the run records (docs/PLAN.md §7.4).
 
 Two `make eval` runs give identical output apart from `generated_at` and the `live` block
 (SecuLayer's own processing time, measured on this machine).
@@ -50,7 +50,7 @@ ACTION_NOTES = {
 }
 LIVE_LAYERS = ("hidden_text", "screening", "hardening", "tool_guard", "output_guard")
 
-# Predeclared limits of the success checks, carried forward from M6 (PROGRESS.md). They stay
+# Predeclared limits of the success checks, carried forward from M6. They stay
 # next to the numbers they qualify; the checks themselves were not retuned after the results.
 CAVEATS: tuple[tuple[str | None, str], ...] = (
     (
@@ -352,7 +352,7 @@ def write_summary(summary: Mapping[str, Any], path: Path) -> None:
     path.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
-# --- docs/RESULTS.md --------------------------------------------------------------------------
+# --- artifacts/RESULTS.md --------------------------------------------------------------------
 
 
 def _pct(value: float | None) -> str:
