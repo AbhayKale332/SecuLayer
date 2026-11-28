@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Braces, Globe, UserRound } from "lucide-react";
 import type { LucideIcon, LucideProps } from "lucide-react";
+import { useId } from "react";
 
 import { Disclosure } from "../../components/Disclosure";
 
@@ -48,9 +49,21 @@ function Arrow({ icon: Icon, label }: { icon: LucideIcon; label?: string }) {
  * SecuLayer's request flow (§6.1), drawn as boxes and arrows: the app's labelled prompt parts,
  * the five layers, the model in the middle, and what comes out.
  */
+const STEPS = [
+  "The app hands SecuLayer its prompt as labelled parts: developer instructions, the user's request and outside content.",
+  "Layers 1 to 3 clean, screen and mark the user's request and the outside content before the model reads them.",
+  "The model answers or asks to call a tool. Layer 4 checks each tool call; a tool's result is outside content, so it goes back through layers 1 to 3.",
+  "Layer 5 checks the final reply before it is shown.",
+];
+
 export function FlowDiagram() {
+  const descriptionId = useId();
   return (
-    <figure className="rounded-card border border-border p-6">
+    <figure aria-describedby={descriptionId} className="rounded-card border border-border p-6">
+      {/* Always present for assistive tech; the Disclosure below shows the same steps on demand. */}
+      <p id={descriptionId} className="sr-only">
+        In order: {STEPS.map((step, i) => `${i + 1}. ${step}`).join(" ")}
+      </p>
       <figcaption className="text-small font-semibold text-ink">
         One request through SecuLayer
       </figcaption>
@@ -132,19 +145,9 @@ export function FlowDiagram() {
         <div className="max-w-prose text-small text-ink-2">
           <p>In order:</p>
           <ol className="mt-1 list-decimal space-y-0.5 pl-5">
-            <li>
-              The app hands SecuLayer its prompt as labelled parts: developer instructions, the
-              user's request and outside content.
-            </li>
-            <li>
-              Layers 1 to 3 clean, screen and mark the user's request and the outside content before
-              the model reads them.
-            </li>
-            <li>
-              The model answers or asks to call a tool. Layer 4 checks each tool call; a tool's
-              result is outside content, so it goes back through layers 1 to 3.
-            </li>
-            <li>Layer 5 checks the final reply before it is shown.</li>
+            {STEPS.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
           </ol>
         </div>
       </Disclosure>

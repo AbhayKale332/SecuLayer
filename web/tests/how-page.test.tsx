@@ -98,10 +98,14 @@ describe("How it works", () => {
   it("shows the flow figure with a text description and the five layer cards", async () => {
     stub(missing());
     renderWithShell(<HowItWorksPage />);
-    expect(screen.getByRole("figure")).toBeVisible();
-    expect(screen.queryByText(/Layers 1 to 3 clean, screen and mark/)).toBeNull();
+    const figure = screen.getByRole("figure");
+    expect(figure).toBeVisible();
+    // Assistive tech always gets the description; sighted readers open it on demand.
+    expect(figure).toHaveAccessibleDescription(/Layers 1 to 3 clean, screen and mark/);
+    const step = /Layers 1 to 3 clean, screen and mark/;
+    expect(screen.queryByText(step, { selector: "li" })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Describe the figure" }));
-    expect(screen.getByText(/Layers 1 to 3 clean, screen and mark/)).toBeVisible();
+    expect(screen.getByText(step, { selector: "li" })).toBeVisible();
     for (const name of [
       "Hidden-text cleaner",
       "Screening",

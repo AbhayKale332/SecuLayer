@@ -36,8 +36,8 @@ export function HowItWorksPage() {
           <Term id="spotlighting">spotlighting</Term>. The tool guard checks each{" "}
           <Term id="toolCall">tool call</Term>, and the output guard watches for{" "}
           <Term id="exfiltration">exfiltration</Term> and the{" "}
-          <Term id="canaryToken">canary token</Term>. Percentages count the recorded attack runs in
-          which a layer would have intervened.
+          <Term id="canaryToken">canary token</Term>. The measured numbers come from the recorded
+          runs on the Results page.
         </p>
         <div className="mt-6">
           <LayerCards />

@@ -7,9 +7,6 @@ import { ofRuns, percent } from "../results/format";
 import { useEvalSummary, type EvalState } from "../results/useEvalSummary";
 import { LAYER_GUIDES, type LayerGuide } from "./content";
 
-const INPUT_NOTE =
-  "Attack runs (observe-only over configuration A) in which it would have intervened.";
-
 function Measured({ guide, state }: { guide: LayerGuide; state: EvalState }) {
   if (state.status === "loading") {
     return <p className="text-small text-ink-3">Loading the measured results…</p>;
@@ -32,16 +29,17 @@ function Measured({ guide, state }: { guide: LayerGuide; state: EvalState }) {
   }
   return (
     <ul className="space-y-2 text-small text-ink-2">
-      {results.map((layer) => (
+      {results.map((layer, i) => (
         <li key={layer.id}>
-          <MeasuredLine layer={layer} />
+          {/* Lines that share a note (the screening checks) show it once, after the last one. */}
+          <MeasuredLine layer={layer} showNote={results[i + 1]?.note !== layer.note} />
         </li>
       ))}
     </ul>
   );
 }
 
-function MeasuredLine({ layer }: { layer: LayerResult }) {
+function MeasuredLine({ layer, showNote }: { layer: LayerResult; showNote: boolean }) {
   if (layer.kind === "hardening" && layer.asr_without && layer.asr_hardening_only) {
     return (
       <>
@@ -56,7 +54,6 @@ function MeasuredLine({ layer }: { layer: LayerResult }) {
     );
   }
   if (!layer.caught) return <>{layer.note}</>;
-  const note = layer.note.replace(INPUT_NOTE, "").trim();
   const name = layer.label.replace(/^Screening: /, "");
   return (
     <>
@@ -66,7 +63,7 @@ function MeasuredLine({ layer }: { layer: LayerResult }) {
       <span className="font-semibold text-ink tabular-nums">
         {percent(layer.caught.rate)} ({ofRuns(layer.caught)})
       </span>
-      {note && <span className="block text-ink-3">{note}</span>}
+      {showNote && <span className="block text-ink-3">{layer.note}</span>}
     </>
   );
 }
