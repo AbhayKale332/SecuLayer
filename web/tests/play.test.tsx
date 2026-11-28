@@ -375,7 +375,8 @@ describe("the play screens", () => {
       "href",
       "/play/support",
     );
-    expect(screen.getByText("Indirect injection · 3 attacks · 6 normal")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Indirect injection" })).toBeInTheDocument();
+    expect(screen.getByText("3 attacks · 6 normal")).toBeInTheDocument();
   });
 
   it("opens a scenario with its first attack selected and reveals what the agent sees", async () => {
@@ -455,6 +456,8 @@ describe("the play screens", () => {
 
     await user.click(screen.getByRole("button", { name: "Reset to the preset" }));
     await user.keyboard("{Escape}");
-    expect(await screen.findByRole("heading", { level: 1, name: "Pick a scenario" })).toBeVisible();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Pick your target" }),
+    ).toBeVisible();
   });
 });

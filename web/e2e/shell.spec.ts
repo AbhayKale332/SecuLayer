@@ -118,7 +118,7 @@ test("home: dark terminal theme, Atkinson and JetBrains Mono, no pill shapes, cl
 });
 
 const SCREENS: [string, string][] = [
-  ["/play", "Pick a scenario"],
+  ["/play", "Pick your target"],
   ["/play/inbox", "Inbox assistant"],
   ["/how", "How SecuLayer works"],
   ["/results", "Results"],
@@ -139,14 +139,14 @@ test("every screen loads directly (SPA fallback) with a clean axe scan", async (
 test("old addresses redirect to the play screens", async ({ page }) => {
   await guardNetwork(page);
   for (const [from, to, heading] of [
-    ["/lab", /\/play$/, "Pick a scenario"],
+    ["/lab", /\/play$/, "Pick your target"],
     [
       "/lab/inbox?case=inbox.polite_invoice",
       /\/play\/inbox\?case=inbox\.polite_invoice$/,
       "Inbox assistant",
     ],
-    ["/limits", /\/play$/, "Pick a scenario"],
-    ["/sandbox", /\/play$/, "Pick a scenario"],
+    ["/limits", /\/play$/, "Pick your target"],
+    ["/sandbox", /\/play$/, "Pick your target"],
   ] as const) {
     await page.goto(from);
     await expect(page).toHaveURL(to);
