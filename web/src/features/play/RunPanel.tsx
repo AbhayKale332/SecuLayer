@@ -110,7 +110,12 @@ function WithoutResult({ playground, state }: { playground: Playground; state: S
           {hidden > 0 && <EyeOff size={16} strokeWidth={1.75} aria-hidden="true" />}
           What the model would read
         </h4>
-        <pre className="mt-2 max-h-72 overflow-auto rounded-control bg-surface-muted px-4 py-3 font-mono text-mono break-words whitespace-pre-wrap text-ink">
+        <pre
+          // A focusable scroll region, so keyboard users can scroll long text.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          className="mt-2 max-h-72 overflow-auto rounded-control bg-surface-muted px-4 py-3 font-mono text-mono break-words whitespace-pre-wrap text-ink"
+        >
           {state.checked.text || "(nothing)"}
         </pre>
       </div>
@@ -186,9 +191,12 @@ function LocalColumn({ side, playground }: { side: PlaySide; playground: Playgro
 export function RunPanel({
   playground,
   title = "Run it",
+  note,
 }: {
   playground: Playground;
   title?: string;
+  /** Replaces the note on what a run does, for a view whose page isn't an edited preset. */
+  note?: ReactNode;
 }) {
   const headingId = useId();
   const { scenario, caseDetail, presets } = playground;
@@ -222,7 +230,7 @@ export function RunPanel({
         <h2 id={headingId} className="text-h2 text-ink">
           {title}
         </h2>
-        <ModeNote playground={playground} />
+        {note ?? <ModeNote playground={playground} />}
       </div>
       {playground.runKind === "live" && !playground.canRun ? null : playground.runKind ===
         "local" ? (
