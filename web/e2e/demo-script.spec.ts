@@ -78,8 +78,10 @@ test("presenter demo from home to results using the keyboard", async ({ page }) 
     await expect(dialog).toBeHidden();
   }
 
-  await activate(page, page.getByRole("link", { name: "All scenarios", exact: true }));
-  await activate(page, page.getByRole("link", { name: /HelpDesk/ }).first());
+  await activate(
+    page,
+    page.getByRole("navigation", { name: "Apps" }).getByRole("link", { name: /HelpDesk/ }),
+  );
   await selectCase(page, page.getByRole("option", { name: /The fake policy/ }));
   for (const [key, name] of [
     ["u", "Without SecuLayer"],

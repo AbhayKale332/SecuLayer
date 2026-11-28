@@ -1,34 +1,15 @@
-import { ChevronRight } from "lucide-react";
-import { Link } from "react-router";
-
 import type { ScenarioDetail } from "../../../api/types";
 import { Disclosure } from "../../../components/Disclosure";
 import { Term } from "../../../components/Term";
 import { TrifectaMarkers } from "../../home/Trifecta";
+import { ScenarioSwitcher } from "./ScenarioSwitcher";
 
 /** The scenario's title, summary, trifecta and "How this app is built". */
 export function ScenarioHeader({ scenario }: { scenario: ScenarioDetail }) {
   const direct = scenario.injection.toLowerCase().startsWith("direct");
   return (
-    <header className="space-y-4">
-      <nav aria-label="Breadcrumb">
-        <ol className="flex items-center gap-1.5 text-small">
-          <li>
-            <Link
-              to="/lab"
-              className="font-semibold text-accent underline-offset-4 hover:text-accent-hover hover:underline"
-            >
-              All scenarios
-            </Link>
-          </li>
-          <li aria-hidden="true" className="text-ink-3">
-            <ChevronRight size={14} strokeWidth={1.75} />
-          </li>
-          <li aria-current="page" className="text-ink-2">
-            {scenario.title}
-          </li>
-        </ol>
-      </nav>
+    <header className="space-y-3">
+      <ScenarioSwitcher currentId={scenario.id} />
       <div>
         <h1 className="text-h1 text-ink">{scenario.title}</h1>
         <p className="mt-2 max-w-prose text-lead text-ink-2">{scenario.summary}</p>

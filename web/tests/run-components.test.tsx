@@ -209,8 +209,13 @@ describe("RunArea", () => {
       </MetaProvider>,
     );
     const runWith = screen.getByRole("button", { name: "Run with SecuLayer" });
-    expect(screen.getByRole("button", { name: "Run without SecuLayer" })).toHaveClass("bg-accent");
+    const runWithout = screen.getByRole("button", { name: "Run without SecuLayer" });
+    // Before anything has run, "Run both" (in the setup) is the one primary action.
+    expect(runWithout).not.toHaveClass("bg-accent");
+    expect(runWith).not.toHaveClass("bg-accent");
     await userEvent.click(runWith);
+    // After one side has run, the other becomes the suggested next step.
+    expect(runWithout).toHaveClass("bg-accent");
 
     const dialog = await screen.findByRole("dialog", { name: "SecuLayer paused an action" });
     const column = screen.getByRole("region", { name: "With SecuLayer" });

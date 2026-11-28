@@ -6,6 +6,7 @@ import { Dialog } from "../../components/Dialog";
 export const SHORTCUTS: { keys: string; does: string }[] = [
   { keys: "[", does: "Previous case" },
   { keys: "]", does: "Next case" },
+  { keys: "b", does: "Run both" },
   { keys: "u", does: "Run without SecuLayer" },
   { keys: "s", does: "Run with SecuLayer" },
   { keys: "p", does: "Jump to what the model received" },
@@ -22,7 +23,7 @@ export function isTyping(target: EventTarget | null): boolean {
 export interface ShortcutActions {
   previous: () => void;
   next: () => void;
-  run: (side: "without" | "with") => void;
+  run: (side: "without" | "with" | "both") => void;
   prompt: () => void;
 }
 
@@ -41,6 +42,7 @@ export function usePresenterShortcuts(actions: ShortcutActions) {
       const handlers: Record<string, () => void> = {
         "[": actions.previous,
         "]": actions.next,
+        b: () => actions.run("both"),
         u: () => actions.run("without"),
         s: () => actions.run("with"),
         p: actions.prompt,

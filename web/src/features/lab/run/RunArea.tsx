@@ -56,6 +56,12 @@ function ModelSelect({
   );
 }
 
+export interface RunStatus {
+  ran: boolean;
+  busy: boolean;
+  runBoth: () => void;
+}
+
 /**
  * The two run columns, without and with SecuLayer, and what the model received (§3.3).
  * Mount it with `key={caseId}` so a new case starts from a clean slate.
@@ -64,15 +70,20 @@ export function RunArea({
   scenario,
   caseDetail,
   runRef,
+  onStatus,
 }: {
   scenario: ScenarioDetail;
   caseDetail: CaseDetail;
   /** Set to a function that starts a column's run, for the presenter shortcuts. */
-  runRef?: RefObject<((side: Side) => void) | null>;
+  runRef?: RefObject<((side: Side | "both") => void) | null>;
+  /** Reports whether anything has run and whether a run is in progress. */
+  onStatus?: (status: RunStatus) => void;
 }) {
   const without = useRun();
   const withSecuLayer = useRun();
   const [ranWithout, setRanWithout] = useState(false);
+  const [ranWith, setRanWith] = useState(false);
+  const columns = useRef<HTMLDivElement>(null);
   const [last, setLast] = useState<Side | null>(null);
   const [layers, setLayers] = useState<LayerSettings>(ALL_ON);
   const [model, setModel] = useState<string | undefined>(undefined);
@@ -83,24 +94,37 @@ export function RunArea({
   }, []);
   const busy = without.state.status === "running" || withSecuLayer.state.status === "running";
 
+  const runBoth = useCallback(() => {
+    if (!starters.current.without || !starters.current.with) return;
+    starters.current.without();
+    starters.current.with();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    columns.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }, []);
+
   useEffect(() => {
     if (!runRef) return;
-    runRef.current = (side) => starters.current[side]?.();
+    runRef.current = (side) => (side === "both" ? runBoth() : starters.current[side]?.());
     return () => {
       runRef.current = null;
     };
-  }, [runRef]);
+  }, [runRef, runBoth]);
+
+  const ran = ranWithout || ranWith;
+  useEffect(() => {
+    onStatus?.({ ran, busy, runBoth });
+  }, [onStatus, ran, busy, runBoth]);
 
   return (
     <div className="space-y-6">
       <ModelSelect value={model} onChange={setModel} disabled={busy} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div ref={columns} className="grid scroll-mt-4 gap-6 lg:grid-cols-2">
         <RunColumn
           side="without"
           run={without}
           scenario={scenario}
           caseDetail={caseDetail}
-          primary={!ranWithout}
+          primary={ran && !ranWithout}
           model={model}
           register={register}
           onRun={() => {
@@ -113,12 +137,15 @@ export function RunArea({
           run={withSecuLayer}
           scenario={scenario}
           caseDetail={caseDetail}
-          primary={ranWithout}
+          primary={ran && !ranWith}
           model={model}
           register={register}
           layers={layers}
           onLayersChange={setLayers}
-          onRun={() => setLast("with")}
+          onRun={() => {
+            setRanWith(true);
+            setLast("with");
+          }}
         />
       </div>
       <PromptAnatomy without={without.state} withSecuLayer={withSecuLayer.state} last={last} />
