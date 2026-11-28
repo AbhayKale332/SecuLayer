@@ -21,7 +21,8 @@ export function LayerTable({ layers }: { layers: LayerResult[] }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[40rem] text-small tabular-nums">
         <caption className="mb-2 text-left text-small text-ink-2">
-          Would have intervened, out of attack runs, unless a row says otherwise.
+          Cleaner and screening rows: attack runs (observe-only over configuration A) in which the
+          layer would have intervened. The other rows say what they count.
         </caption>
         <thead>
           <tr className="bg-surface-muted text-left text-ink-2">

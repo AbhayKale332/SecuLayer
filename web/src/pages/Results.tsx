@@ -1,6 +1,6 @@
 import { ChartColumn, ChevronRight, Download, RotateCw, TriangleAlert } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import type { EvalSummary } from "../api/eval";
 import { Button, buttonClasses } from "../components/Button";
@@ -40,14 +40,24 @@ function Section({
   );
 }
 
+function scrollToMethod() {
+  requestAnimationFrame(() =>
+    document.getElementById("how-we-measured")?.scrollIntoView({ block: "start" }),
+  );
+}
+
 function Summary({ summary }: { summary: EvalSummary }) {
-  const [methodOpen, setMethodOpen] = useState(() => window.location.hash === "#how-we-measured");
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const [methodOpen, setMethodOpen] = useState(() => hash === "#how-we-measured");
+  // The shell scrolls to a hash before the summary has loaded, so scroll again once it's here.
+  useEffect(() => {
+    if (hash === "#how-we-measured") scrollToMethod();
+  }, [hash]);
   const openMethod = () => {
     setMethodOpen(true);
-    window.history.replaceState(null, "", "#how-we-measured");
-    requestAnimationFrame(() =>
-      document.getElementById("how-we-measured")?.scrollIntoView({ block: "start" }),
-    );
+    navigate({ hash: "how-we-measured" }, { replace: true });
+    scrollToMethod();
   };
   const b = summary.configs.find((c) => c.id === "B");
   const caseTitle = (id: string | null) => (id ? summary.cases[id] : undefined);
