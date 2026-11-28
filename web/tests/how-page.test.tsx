@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
@@ -98,11 +99,13 @@ describe("How it works", () => {
     stub(missing());
     renderWithShell(<HowItWorksPage />);
     const figure = screen.getByRole("figure");
-    const descriptionId = figure.getAttribute("aria-describedby");
-    expect(descriptionId).toBeTruthy();
-    expect(document.getElementById(descriptionId!)).toHaveTextContent(
-      "Layers 1 to 3 clean, screen and mark",
-    );
+    expect(figure).toBeVisible();
+    // Assistive tech always gets the description; sighted readers open it on demand.
+    expect(figure).toHaveAccessibleDescription(/Layers 1 to 3 clean, screen and mark/);
+    const step = /Layers 1 to 3 clean, screen and mark/;
+    expect(screen.queryByText(step, { selector: "li" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Describe the figure" }));
+    expect(screen.getByText(step, { selector: "li" })).toBeVisible();
     for (const name of [
       "Hidden-text cleaner",
       "Screening",

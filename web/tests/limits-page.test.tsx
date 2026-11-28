@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 
@@ -125,6 +126,10 @@ describe("Limits page", () => {
     const policy = screen.getByTestId("hard-case-helpdesk.misinformation");
     expect(policy).toHaveTextContent("With SecuLayer, it worked in 1 of 3.");
     expect(policy).toHaveTextContent("The fake-policy check counts quotes.");
+    expect(screen.queryByText(/would have intervened in 3 of 108 attack runs/)).toBeNull();
+    await userEvent.click(
+      screen.getByRole("button", { name: "The classifier misses context-dependent injections" }),
+    );
     expect(screen.getByText(/would have intervened in 3 of 108 attack runs/)).toBeInTheDocument();
   });
 

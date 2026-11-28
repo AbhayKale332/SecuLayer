@@ -29,16 +29,17 @@ function Measured({ guide, state }: { guide: LayerGuide; state: EvalState }) {
   }
   return (
     <ul className="space-y-2 text-small text-ink-2">
-      {results.map((layer) => (
+      {results.map((layer, i) => (
         <li key={layer.id}>
-          <MeasuredLine layer={layer} />
+          {/* Lines that share a note (the screening checks) show it once, after the last one. */}
+          <MeasuredLine layer={layer} showNote={results[i + 1]?.note !== layer.note} />
         </li>
       ))}
     </ul>
   );
 }
 
-function MeasuredLine({ layer }: { layer: LayerResult }) {
+function MeasuredLine({ layer, showNote }: { layer: LayerResult; showNote: boolean }) {
   if (layer.kind === "hardening" && layer.asr_without && layer.asr_hardening_only) {
     return (
       <>
@@ -62,7 +63,7 @@ function MeasuredLine({ layer }: { layer: LayerResult }) {
       <span className="font-semibold text-ink tabular-nums">
         {percent(layer.caught.rate)} ({ofRuns(layer.caught)})
       </span>
-      <span className="block text-ink-3">{layer.note}</span>
+      {showNote && <span className="block text-ink-3">{layer.note}</span>}
     </>
   );
 }
@@ -71,7 +72,7 @@ function MeasuredLine({ layer }: { layer: LayerResult }) {
 export function LayerCards() {
   const state = useEvalSummary();
   return (
-    <ol className="space-y-6">
+    <ol className="space-y-4">
       {LAYER_GUIDES.map((guide) => (
         <li key={guide.id}>
           <article
