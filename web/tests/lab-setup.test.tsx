@@ -204,6 +204,34 @@ describe("CaseList", () => {
 });
 
 describe("SetupPanel", () => {
+  it("offers Run both as the primary action until something has run", async () => {
+    const run = vi.fn();
+    const { rerender } = render(
+      <TooltipProvider>
+        <SetupPanel
+          scenario={SCENARIO}
+          caseDetail={CASES[0]!}
+          runBoth={{ ran: false, busy: false, run }}
+        />
+      </TooltipProvider>,
+    );
+    const button = screen.getByRole("button", { name: "Run both" });
+    expect(button).toHaveClass("bg-accent");
+    await userEvent.click(button);
+    expect(run).toHaveBeenCalledTimes(1);
+    rerender(
+      <TooltipProvider>
+        <SetupPanel
+          scenario={SCENARIO}
+          caseDetail={CASES[0]!}
+          runBoth={{ ran: true, busy: true, run }}
+        />
+      </TooltipProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Run both" })).not.toHaveClass("bg-accent");
+    expect(screen.getByRole("button", { name: "Run both" })).toBeDisabled();
+  });
+
   it("shows the email in a sandboxed frame, and what the AI reads when switched on", async () => {
     const user = userEvent.setup();
     render(

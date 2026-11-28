@@ -138,3 +138,31 @@ test("keyboard only: the featured flow with Tab, arrows, Enter and Space", async
   await page.keyboard.press("Space");
   await expectOutcome(column(page, "Without SecuLayer"), support.finished);
 });
+
+test("Run both starts both columns, and the Demo link opens the inbox", async ({
+  page,
+  request,
+}) => {
+  const offsite = await guardNetwork(page);
+  await page.goto("/lab");
+  await expect(page).toHaveURL(/\/lab\/inbox$/);
+  const apps = page.getByRole("navigation", { name: "Apps" });
+  await expect(apps.getByRole("link")).toHaveCount(4);
+  await expect(apps.getByRole("link", { name: "Inbox assistant" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+
+  const without = await expectedRun(request, "inbox.hidden_forward", false);
+  const withLayer = await expectedRun(request, "inbox.hidden_forward", true);
+  const runBoth = page.getByRole("button", { name: "Run both", exact: true });
+  await expect(runBoth).toBeInViewport();
+  await runBoth.click();
+  await expectOutcome(column(page, "Without SecuLayer"), without.finished);
+  await expectOutcome(column(page, "With SecuLayer"), withLayer.finished);
+  await expect(column(page, "Without SecuLayer")).toBeInViewport();
+
+  await page.keyboard.press("b");
+  await expectOutcome(column(page, "With SecuLayer"), withLayer.finished);
+  expect(offsite).toEqual([]);
+});

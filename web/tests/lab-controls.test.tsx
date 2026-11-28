@@ -141,12 +141,13 @@ describe("presenter shortcuts", () => {
     fireEvent.keyDown(window, { key: "[" });
     fireEvent.keyDown(window, { key: "u" });
     fireEvent.keyDown(window, { key: "s" });
+    fireEvent.keyDown(window, { key: "b" });
     fireEvent.keyDown(window, { key: "p" });
     fireEvent.keyDown(window, { key: "s", ctrlKey: true });
     fireEvent.keyDown(screen.getByRole("textbox", { name: "A field" }), { key: "u" });
     expect(actions.next).toHaveBeenCalledTimes(1);
     expect(actions.previous).toHaveBeenCalledTimes(1);
-    expect(actions.run.mock.calls).toEqual([["without"], ["with"]]);
+    expect(actions.run.mock.calls).toEqual([["without"], ["with"], ["both"]]);
     expect(actions.prompt).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(window, { key: "?" });
     expect(screen.getByText("Help is open")).toBeInTheDocument();

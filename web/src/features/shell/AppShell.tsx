@@ -1,6 +1,6 @@
 import { RotateCw, Unplug } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { Outlet, useLocation } from "react-router";
+import { Outlet, useLocation, useNavigationType } from "react-router";
 
 import { Button } from "../../components/Button";
 import { Code } from "../../components/Code";
@@ -36,6 +36,7 @@ function ServerUnreachable() {
 function Main() {
   const meta = useMeta();
   const { pathname, hash } = useLocation();
+  const navigationType = useNavigationType();
   const previousPath = useRef(pathname);
 
   // A new page starts at the top, unless the link names a section (/how#patterns).
@@ -44,12 +45,13 @@ function Main() {
     if (target) target.scrollIntoView();
     else window.scrollTo(0, 0);
     // Move keyboard and screen-reader users into the new page after navigation.
-    // Keep initial-load and same-page controls' focus intact.
-    if (previousPath.current !== pathname) {
+    // Keep initial-load and same-page controls' focus intact, and treat a redirect (a replace,
+    // such as /lab → /lab/inbox) as part of the navigation that caused it.
+    if (previousPath.current !== pathname && navigationType !== "REPLACE") {
       document.getElementById("main")?.focus({ preventScroll: true });
     }
     previousPath.current = pathname;
-  }, [pathname, hash]);
+  }, [pathname, hash, navigationType]);
 
   return (
     <main id="main" tabIndex={-1} className="flex-1">

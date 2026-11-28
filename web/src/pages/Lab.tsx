@@ -1,20 +1,19 @@
-import { ChevronLeft, RotateCw, SearchX, TriangleAlert } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
-import { Link, useParams, useSearchParams } from "react-router";
+import { RotateCw, SearchX, TriangleAlert } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Navigate, useParams, useSearchParams } from "react-router";
 
 import { ApiError, useApi } from "../api/client";
 import type { CaseDetail, ScenarioDetail } from "../api/types";
 import { Button, ButtonLink } from "../components/Button";
 import { Code } from "../components/Code";
 import { EmptyState, ErrorState } from "../components/EmptyState";
-import { Container, Page } from "../components/Page";
-import { Term } from "../components/Term";
-import { ScenarioCards } from "../features/home/ScenarioCards";
+import { Container } from "../components/Page";
 import { ShortcutHelp, usePresenterShortcuts } from "../features/lab/PresenterShortcuts";
-import { RunArea } from "../features/lab/run/RunArea";
+import { RunArea, type RunStatus } from "../features/lab/run/RunArea";
 import type { Side } from "../features/lab/run/RunColumn";
 import { AboutCase } from "../features/lab/setup/AboutCase";
 import { CaseList, listedCases } from "../features/lab/setup/CaseList";
+import { ScenarioSwitcher } from "../features/lab/setup/ScenarioSwitcher";
 import { ScenarioHeader } from "../features/lab/setup/ScenarioHeader";
 import { SetupPanel } from "../features/lab/setup/SetupPanel";
 
@@ -22,46 +21,14 @@ function isScenarioDetail(data: unknown): data is ScenarioDetail {
   return typeof data === "object" && data !== null && Array.isArray((data as ScenarioDetail).cases);
 }
 
-function Breadcrumb() {
-  return (
-    <nav aria-label="Breadcrumb" className="mb-3">
-      <Link
-        to="/lab"
-        className="inline-flex items-center gap-1 text-small font-semibold text-accent underline-offset-4 hover:text-accent-hover hover:underline"
-      >
-        <ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-        All scenarios
-      </Link>
-    </nav>
-  );
-}
-
 /** Loading and error states share one frame, so the heading stays the same element. */
-function LabFrame({ children }: { children: ReactNode }) {
+function LabFrame({ scenarioId, children }: { scenarioId: string; children: ReactNode }) {
   return (
-    <Container className="py-12">
-      <Breadcrumb />
+    <Container className="py-8">
+      <ScenarioSwitcher currentId={scenarioId} />
       <h1 className="text-h1 text-ink">Attack Lab</h1>
       <div className="mt-6">{children}</div>
     </Container>
-  );
-}
-
-/** /lab: pick a scenario. */
-function LabIndex() {
-  return (
-    <Page
-      title="Attack Lab"
-      lead={
-        <>
-          Pick a toy app. You'll run an attack on it without SecuLayer, then with it, and see
-          exactly what the model read and what changed. Every app has some or all of the{" "}
-          <Term id="lethalTrifecta">lethal trifecta</Term>.
-        </>
-      }
-    >
-      <ScenarioCards />
-    </Page>
   );
 }
 
@@ -99,7 +66,8 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
     document.title = `${detail?.title ?? "Attack Lab"} · SecuLayer`;
   }, [detail?.title]);
 
-  const runRef = useRef<((side: Side) => void) | null>(null);
+  const runRef = useRef<((side: Side | "both") => void) | null>(null);
+  const [runStatus, setRunStatus] = useState<RunStatus | null>(null);
   const selectedId = selected?.id;
   const shortcuts = useMemo(() => {
     const listed = detail ? listedCases(detail.cases) : { attacks: [], normal: [] };
@@ -112,7 +80,7 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
     return {
       previous: () => step(-1),
       next: () => step(1),
-      run: (side: Side) => runRef.current?.(side),
+      run: (side: Side | "both") => runRef.current?.(side),
       prompt: () => {
         const target = document.getElementById("prompt-anatomy");
         target?.scrollIntoView({ block: "start" });
@@ -124,7 +92,7 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
 
   if (scenario.status === "loading") {
     return (
-      <LabFrame>
+      <LabFrame scenarioId={scenarioId}>
         <p className="text-body text-ink-3" aria-live="polite">
           Loading the scenario…
         </p>
@@ -138,7 +106,7 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
       scenario.error instanceof ApiError &&
       scenario.error.status === 404;
     return (
-      <LabFrame>
+      <LabFrame scenarioId={scenarioId}>
         {missing ? (
           <EmptyState
             icon={SearchX}
@@ -149,8 +117,8 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
               </>
             }
             action={
-              <ButtonLink to="/lab" variant="secondary">
-                See all scenarios
+              <ButtonLink to="/lab/inbox" variant="secondary">
+                Open the demo
               </ButtonLink>
             }
           />
@@ -175,9 +143,9 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
   }
 
   return (
-    <Container className="py-10">
+    <Container className="py-6">
       <ScenarioHeader scenario={detail} />
-      <div className="mt-10 grid items-start gap-8 border-t border-border pt-8 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="mt-6 grid items-start gap-8 border-t border-border pt-6 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-4" aria-label="Attacks and normal use">
           {selected && <CaseList cases={detail.cases} selectedId={selected.id} onSelect={select} />}
           <p className="mt-6 text-caption text-ink-3">
@@ -186,12 +154,22 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
         </aside>
         {selected ? (
           <div className="min-w-0 space-y-10">
-            <SetupPanel key={`setup:${selected.id}`} scenario={detail} caseDetail={selected} />
+            <SetupPanel
+              key={`setup:${selected.id}`}
+              scenario={detail}
+              caseDetail={selected}
+              runBoth={{
+                ran: runStatus?.ran ?? false,
+                busy: runStatus?.busy ?? false,
+                run: () => runStatus?.runBoth(),
+              }}
+            />
             <RunArea
               key={`run:${selected.id}`}
               scenario={detail}
               caseDetail={selected}
               runRef={runRef}
+              onStatus={setRunStatus}
             />
             <AboutCase caseDetail={selected} />
           </div>
@@ -206,5 +184,9 @@ function ScenarioLab({ scenarioId }: { scenarioId: string }) {
 
 export function LabPage() {
   const { scenarioId } = useParams();
-  return scenarioId ? <ScenarioLab key={scenarioId} scenarioId={scenarioId} /> : <LabIndex />;
+  return scenarioId ? (
+    <ScenarioLab key={scenarioId} scenarioId={scenarioId} />
+  ) : (
+    <Navigate to="/lab/inbox" replace />
+  );
 }

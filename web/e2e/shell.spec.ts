@@ -98,7 +98,6 @@ test("home: white page, Atkinson font, no pill shapes, clean axe scan, local req
 });
 
 const SCREENS: [string, string][] = [
-  ["/lab", "Attack Lab"],
   ["/lab/inbox", "Inbox assistant"],
   ["/how", "How SecuLayer works"],
   ["/results", "Results"],
@@ -143,6 +142,6 @@ test("keyboard: the skip link comes first and the nav is reachable", async ({ pa
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Demo", exact: true })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/lab$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Attack Lab");
+  await expect(page).toHaveURL(/\/lab\/inbox$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inbox assistant");
 });
