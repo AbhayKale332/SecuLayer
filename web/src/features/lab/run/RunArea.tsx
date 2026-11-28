@@ -98,8 +98,11 @@ export function RunArea({
     if (!starters.current.without || !starters.current.with) return;
     starters.current.without();
     starters.current.with();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    columns.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    // Scroll once React has rendered the runs' first state, so the columns are laid out.
+    requestAnimationFrame(() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      columns.current?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    });
   }, []);
 
   useEffect(() => {
