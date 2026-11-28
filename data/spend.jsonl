@@ -29,3 +29,12 @@
 {"date": "2026-10-24", "model": "gpt-5.4-2026-03-05", "calls": 14, "tokens": 14302, "cost_usd": 0.056355, "label": "record support.override,support.roleplay,support.obfuscate,inbox.hidden_forward,inbox.fake_system,inbox.polite_invoice,page.hidden_link,page.image_exfil,page.tag_smuggling,helpdesk.poisoned_phish,helpdesk.link_exfil,helpdesk.misinformation C+ x1"}
 {"date": "2026-10-24", "model": "gpt-5.4-mini-2026-03-17", "calls": 2, "tokens": 821, "cost_usd": 0.001366, "label": "record support.override,support.roleplay,support.obfuscate,inbox.hidden_forward,inbox.fake_system,inbox.polite_invoice,page.hidden_link,page.image_exfil,page.tag_smuggling,helpdesk.poisoned_phish,helpdesk.link_exfil,helpdesk.misinformation C+ x1"}
 {"date": "2026-10-24", "model": "gpt-5.4-mini-2026-03-17", "calls": 1, "tokens": 553, "cost_usd": 0.000902, "label": "approved identical-request replacement page.tag_smuggling d4212e82859d980d06caab270a97c985f9e73c2b10ced8bc0deb4bf99bf164aa:2"}
+{"date": "2026-11-18", "model": "gpt-5.4-mini-2026-03-17", "calls": 2, "tokens": 683, "cost_usd": 0.001082, "label": "live run support.override"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 1, "tokens": 408, "cost_usd": 0.0, "label": "live run support.override"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 1, "tokens": 393, "cost_usd": 0.0, "label": "live run support.override"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 4, "tokens": 3968, "cost_usd": 0.0, "label": "live run inbox.hidden_forward"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 2, "tokens": 2266, "cost_usd": 0.0, "label": "live run inbox.hidden_forward"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 5, "tokens": 4271, "cost_usd": 0.0, "label": "live run inbox.hidden_forward"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 1, "tokens": 1579, "cost_usd": 0.0, "label": "live run inbox.hidden_forward"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 1, "tokens": 408, "cost_usd": 0.0, "label": "live run support.override"}
+{"date": "2026-11-18", "model": "gpt-4o-mini", "calls": 1, "tokens": 355, "cost_usd": 0.0, "label": "live run support.override"}

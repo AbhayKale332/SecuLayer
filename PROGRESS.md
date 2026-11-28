@@ -1,5 +1,5 @@
 # SecuLayer build progress
-Plan: docs/PLAN.md · Last updated: 2026-10-24, session 7 (MCP, M9–M10, macOS)
+Plan: docs/PLAN.md · Last updated: 2026-11-28, session 8 (GitHub remote, Azure deploy)
 
 ## Milestones
 | ID | Name | Status (not started / in progress / done) | Verified by | Commit |
@@ -351,3 +351,9 @@ This extends the original demo plan; it does not intercept other MCP servers' ca
   followed by final status/commits. **External prerequisite for M10:** no OpenAI key is
   configured here, so the real live-mode acceptance run cannot be performed. Do not mark
   M10 complete or create v1.0 until that check passes.
+
+## Session 8 (2026-11-28, laptop): GitHub remote and Azure deploy
+- Remote: `origin` is https://github.com/akashch1512/SecuLayer (branch `master`), authenticated as akashch1512 via `gh`.
+- Hosting: Azure App Service `seculayer-abc94b24` (resource group `rg-seculayer-abc94b24`, Linux Python 3.12, free F1 plan, Oryx build on deploy).
+- `.github/workflows/master_seculayer-abc94b24.yml` was failing (no requirements.txt). It now builds `web/dist`, exports requirements.txt from uv.lock, stages src/, data/, web/dist and models/manifest.toml, smoke-tests `/api/health`, and deploys with a uvicorn startup command on 0.0.0.0:8000 in replay mode (`seculayer serve` only binds loopback, so Azure calls uvicorn directly).
+- Also committed: the reasoning setting is sent only to o1/o3/o4/gpt-5 models (prompting.py, doctor.py), and new spend-log lines.

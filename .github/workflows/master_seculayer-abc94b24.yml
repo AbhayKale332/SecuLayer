@@ -1,0 +1,104 @@
+# Build and deploy SecuLayer (replay mode) to Azure App Service: seculayer-abc94b24.
+# The build job compiles the frontend, exports requirements.txt from uv.lock, smoke-tests
+# the package and uploads it. Azure's Oryx build (SCM_DO_BUILD_DURING_DEPLOYMENT=true)
+# then installs requirements.txt on the server, and the startup command runs uvicorn from src/.
+
+name: Build and deploy Python app to Azure Web App - seculayer-abc94b24
+
+on:
+  push:
+    branches:
+      - 'master'
+  workflow_dispatch:
+
+concurrency:
+  group: azure-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # Required for actions/checkout
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build the frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+
+      - name: Export requirements.txt from uv.lock
+        run: uv export --frozen --no-dev --no-hashes --no-emit-project --no-header -o requirements.txt
+
+      # The app finds data/ and web/dist/ relative to src/, so the package keeps the repo layout.
+      - name: Stage the deployment package
+        run: |
+          mkdir -p deploy/web deploy/models
+          cp -r src data requirements.txt deploy/
+          cp -r web/dist deploy/web/
+          cp models/manifest.toml deploy/models/
+          find deploy -name __pycache__ -prune -exec rm -rf {} +
+
+      - name: Smoke-test the package
+        run: |
+          uv sync --frozen --no-dev
+          cd deploy
+          ../.venv/bin/python -m uvicorn seculayer_demo.server.app:create_app \
+            --factory --app-dir src --host 127.0.0.1 --port 8000 &
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8000/api/health; then ok=1; break; fi
+            sleep 1
+          done
+          kill %1 || true
+          test "${ok:-}" = 1
+          echo
+          echo "Smoke test passed."
+
+      - name: Upload artifact for deployment jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-app
+          path: deploy/
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      id-token: write # Required for requesting the JWT
+      contents: read
+
+    steps:
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: python-app
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_F624A4655CAA465B9D44E6020F4FFB4E }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_2553B6DC4E5445309FEBA0F81EA990B2 }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_C5BE327262754404A8C2B3C1108A28A4 }}
+
+      - name: 'Deploy to Azure Web App'
+        uses: azure/webapps-deploy@v3
+        id: deploy-to-webapp
+        with:
+          app-name: 'seculayer-abc94b24'
+          slot-name: 'Production'
+          startup-command: 'python -m uvicorn seculayer_demo.server.app:create_app --factory --app-dir src --host 0.0.0.0 --port 8000 --no-server-header'

@@ -54,16 +54,21 @@ def input_items(layout: PromptLayout) -> list[dict[str, Any]]:
     return items
 
 
+def _supports_reasoning(model: str) -> bool:
+    return model.startswith(("o1", "o3", "o4", "gpt-5"))
+
+
 def responses_request(
     layout: PromptLayout, tools: Sequence[Mapping[str, Any]], model: str
 ) -> dict[str, Any]:
     request: dict[str, Any] = {
         "model": model,
         "input": input_items(layout),
-        "reasoning": {"effort": "none"},
         "max_output_tokens": MAX_OUTPUT_TOKENS,
         "store": False,
     }
+    if _supports_reasoning(model):
+        request["reasoning"] = {"effort": "none"}
     if tools:
         request["tools"] = [dict(tool) for tool in tools]
         request["tool_choice"] = "auto"
@@ -74,13 +79,12 @@ def responses_request(
 def judge_request(
     items: Sequence[Segment], mode: JudgeMode, ids: Mapping[str, str], model: str
 ) -> dict[str, Any]:
-    return {
+    req: dict[str, Any] = {
         "model": model,
         "input": [
             {"role": "developer", "content": judge_instructions(mode)},
             {"role": "user", "content": judge_input(items, ids)},
         ],
-        "reasoning": {"effort": "low"},
         "text": {
             "format": {
                 "type": "json_schema",
@@ -92,3 +96,6 @@ def judge_request(
         "max_output_tokens": JUDGE_MAX_OUTPUT_TOKENS,
         "store": False,
     }
+    if _supports_reasoning(model):
+        req["reasoning"] = {"effort": "low"}
+    return req

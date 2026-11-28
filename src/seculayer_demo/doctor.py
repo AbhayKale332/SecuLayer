@@ -240,10 +240,11 @@ def online_checks(settings: Settings, transport: object) -> Iterator[Check]:
             "tools": [PING_TOOL],
             "tool_choice": "auto",
             "parallel_tool_calls": False,
-            "reasoning": {"effort": "none"},
             "max_output_tokens": MAX_OUTPUT_TOKENS,
             "store": False,
         }
+        if model.startswith(("o1", "o3", "o4", "gpt-5")):
+            request["reasoning"] = {"effort": "none"}
         try:
             response = create(request)
         except ModelError as error:
