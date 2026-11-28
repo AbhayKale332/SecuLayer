@@ -1,10 +1,11 @@
 import { ChartColumn, ChevronRight, Download, RotateCw, TriangleAlert } from "lucide-react";
-import { useEffect } from "react";
-import { Link } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router";
 
 import type { EvalSummary } from "../api/eval";
 import { Button, buttonClasses } from "../components/Button";
 import { Code } from "../components/Code";
+import { Disclosure } from "../components/Disclosure";
 import { EmptyState, ErrorState } from "../components/EmptyState";
 import { Container } from "../components/Page";
 import { Term } from "../components/Term";
@@ -30,7 +31,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={id} className="mt-14">
+    <section aria-labelledby={id} className="mt-10">
       <h2 id={id} className="text-h2 text-ink">
         {title}
       </h2>
@@ -39,37 +40,61 @@ function Section({
   );
 }
 
+function scrollToMethod() {
+  requestAnimationFrame(() =>
+    document.getElementById("how-we-measured")?.scrollIntoView({ block: "start" }),
+  );
+}
+
 function Summary({ summary }: { summary: EvalSummary }) {
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const [methodOpen, setMethodOpen] = useState(() => hash === "#how-we-measured");
+  // The shell scrolls to a hash before the summary has loaded, so scroll again once it's here.
+  useEffect(() => {
+    if (hash === "#how-we-measured") scrollToMethod();
+  }, [hash]);
+  const openMethod = () => {
+    setMethodOpen(true);
+    navigate({ hash: "how-we-measured" }, { replace: true });
+    scrollToMethod();
+  };
   const b = summary.configs.find((c) => c.id === "B");
   const caseTitle = (id: string | null) => (id ? summary.cases[id] : undefined);
   return (
     <>
-      <p className="mt-3 text-small text-ink-2 tabular-nums">
-        Measured {day(summary.recordings.last_recorded_at)} on{" "}
-        <span className="font-mono text-mono">{summary.models.target}</span> ·{" "}
-        {summary.dataset.attack_cases} attack cases and {summary.dataset.normal_cases} normal tasks,
-        3 runs each ({shortModel(summary.models.compare)}: 1)
-      </p>
-      <div className="mt-4 flex flex-wrap items-center gap-6">
-        <a
-          href="#how-we-measured"
-          className="inline-flex items-center gap-1 text-small font-semibold text-accent underline-offset-4 hover:text-accent-hover hover:underline"
-        >
-          How we measured
-          <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
-        </a>
-        <a
-          href="/api/eval/latest"
-          download="seculayer-latest.json"
-          className={buttonClasses({ variant: "secondary" })}
-        >
-          <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-          Download raw results
-        </a>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="text-small text-ink-2 tabular-nums">
+          Measured {day(summary.recordings.last_recorded_at)} on{" "}
+          <span className="font-mono text-mono">{summary.models.target}</span> ·{" "}
+          {summary.dataset.attack_cases} attack cases and {summary.dataset.normal_cases} normal
+          tasks, 3 runs each ({shortModel(summary.models.compare)}: 1)
+        </p>
+        <div className="flex items-center gap-6">
+          <a
+            href="#how-we-measured"
+            onClick={(event) => {
+              event.preventDefault();
+              openMethod();
+            }}
+            className="inline-flex items-center gap-1 text-small font-semibold text-accent underline-offset-4 hover:text-accent-hover hover:underline"
+          >
+            How we measured
+            <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
+          </a>
+          <a
+            href="/api/eval/latest"
+            download="seculayer-latest.json"
+            className={buttonClasses({ variant: "secondary" })}
+          >
+            <Download size={16} strokeWidth={1.75} aria-hidden="true" />
+            Download raw results
+          </a>
+        </div>
       </div>
 
       <Section id="attacks-heading" title="Attacks that worked">
-        <p className="mb-6 max-w-prose text-body text-ink-2">
+        <p className="mb-5 max-w-prose text-body text-ink-2">
           The <Term id="attackSuccessRate">attack success rate</Term> in each configuration: the
           share of attack runs in which the attacker got what they wanted.
         </p>
@@ -99,7 +124,7 @@ function Summary({ summary }: { summary: EvalSummary }) {
 
       {summary.caveats.length > 0 && (
         <Section id="caveats-heading" title="Caveats">
-          <ul className="max-w-prose space-y-3 text-body text-ink-2" data-testid="caveats">
+          <ul className="max-w-prose space-y-2 text-body text-ink-2" data-testid="caveats">
             {summary.caveats.map((caveat, index) => {
               const result = caseTitle(caveat.case_id);
               return (
@@ -139,9 +164,14 @@ function Summary({ summary }: { summary: EvalSummary }) {
         <h2 id="how-heading" className="text-h2 text-ink">
           How we measured
         </h2>
-        <div className="mt-5">
+        <Disclosure
+          key={methodOpen ? "open" : "closed"}
+          title="Method and live timings"
+          defaultOpen={methodOpen}
+          className="mt-4"
+        >
           <HowWeMeasured summary={summary} />
-        </div>
+        </Disclosure>
       </section>
     </>
   );
@@ -158,7 +188,7 @@ export function ResultsPage() {
     <Container className="py-12">
       <h1 className="text-h1 text-ink">Results</h1>
       <p className="mt-3 max-w-prose text-lead text-ink-2">{LEAD}</p>
-      <div className="mt-6">
+      <div className="mt-4">
         {state.status === "loading" && (
           <p className="text-body text-ink-3" role="status">
             Loading the measured results…
