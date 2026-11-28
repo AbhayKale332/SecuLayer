@@ -127,7 +127,12 @@ export function ScreenResultView({
               ? "What the model would read instead"
               : "What the model would read"}
         </h3>
-        <pre className="mt-2 max-h-72 overflow-auto rounded-control bg-surface-muted px-4 py-3 font-mono text-mono break-words whitespace-pre-wrap text-ink">
+        <pre
+          // A focusable scroll region, so keyboard users can scroll long text.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+          tabIndex={0}
+          className="mt-2 max-h-72 overflow-auto rounded-control bg-surface-muted px-4 py-3 font-mono text-mono break-words whitespace-pre-wrap text-ink"
+        >
           {result.cleaned_text || "(nothing)"}
         </pre>
       </div>
