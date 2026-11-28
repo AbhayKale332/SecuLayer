@@ -50,7 +50,6 @@ export function HomePage() {
           <ScenarioCards />
         </div>
       </section>
-
     </Container>
   );
 }
