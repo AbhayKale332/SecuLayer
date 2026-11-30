@@ -6,7 +6,7 @@ import json
 from typing import Any, Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from seculayer.engine import SecuLayer
@@ -227,6 +227,28 @@ def scenario_detail(scenario_id: str, request: Request) -> ScenarioDetail:
         ],
         measured=measured,
     )
+
+
+@router.get(
+    "/documents/{scenario_id}/{filename}",
+    response_class=Response,
+    responses={200: {"content": {"application/pdf": {}}}, 404: {"description": "No such PDF."}},
+)
+def document(scenario_id: str, filename: str) -> Response:
+    """A PDF from a scenario's library or a case's attachment, for the embedded viewer."""
+    scenario = load_all().get(scenario_id)
+    if scenario is not None:
+        candidates = [*scenario.documents]
+        for case in scenario.cases.values():
+            candidates += [*case.documents, *([case.attachment] if case.attachment else [])]
+        for doc in candidates:
+            if doc.filename == filename:
+                return Response(
+                    doc.data,
+                    media_type="application/pdf",
+                    headers={"Content-Disposition": f'inline; filename="{doc.filename}"'},
+                )
+    raise HTTPException(404, "No such PDF.")
 
 
 # --- Runs ---------------------------------------------------------------------------------
