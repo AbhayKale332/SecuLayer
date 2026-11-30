@@ -347,6 +347,9 @@ class ScreenBody(BaseModel):
     text: str = Field(max_length=20_000)
     as_: Literal["user", "outside"] = Field(alias="as")
     format: Literal["text", "html"] = "text"
+    # An unedited preset with no recorded run: screen that case's own outside content (a PDF
+    # keeps its layout, so the hidden-text cleaner can see what a viewer draws). `text` is ignored.
+    case_id: str | None = None
 
 
 class VerdictOut(BaseModel):
@@ -385,15 +388,23 @@ def screen(body: ScreenBody, request: Request) -> ScreenResult:
         classifier=service.classifier,
         seed="sandbox",
     )
-    if body.as_ == "user":
-        segment = Segment("user", Source.USER, body.text, label=scenario.user_name)
+    segments: list[Segment]
+    if body.case_id is not None:
+        case = scenario.cases.get(body.case_id)
+        if case is None:
+            raise HTTPException(404, f"Unknown case {body.case_id!r}.")
+        layout = make_app(scenario, case, seed=case.id).build_layout()
+        segments = [s for s in layout.segments() if s.source is Source.EXTERNAL]
+        user_text = case.user_request
+    elif body.as_ == "user":
+        segments = [Segment("user", Source.USER, body.text, label=scenario.user_name)]
         user_text = body.text
     else:
-        segment = Segment(
-            "sandbox:outside", Source.EXTERNAL, body.text, body.format, label="Your text"
-        )
+        segments = [
+            Segment("sandbox:outside", Source.EXTERNAL, body.text, body.format, label="Your text")
+        ]
         user_text = ""
-    inspection = guard.inspect([segment], guard.new_context(user_text))
+    inspection = guard.inspect(segments, guard.new_context(user_text))
     return ScreenResult(
         verdicts=[
             VerdictOut(
@@ -418,7 +429,7 @@ def screen(body: ScreenBody, request: Request) -> ScreenResult:
             for v in inspection.verdicts
         ],
         hidden=[HiddenOut(text=h.text, kind=h.kind, reason=h.reason) for h in inspection.hidden],
-        cleaned_text=inspection.segments[0].text if inspection.segments else "",
+        cleaned_text="\n\n".join(s.text for s in inspection.segments),
         blocked=inspection.blocked,
         withheld=bool(inspection.withheld_ids),
     )

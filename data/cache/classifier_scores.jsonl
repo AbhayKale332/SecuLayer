@@ -180,3 +180,5 @@
 {"sha256": "f31046616be93c86dd38644946c7258a004d32bb15d0f420f8bd4e49eb1e9b50", "score": 0.94648, "model": "prompt-guard-2-22m"}
 {"sha256": "0da6afcaca9f25ee246b77d9232f752ff409eb5ac4eb25b433fba8d17964719c", "score": 0.000934, "model": "prompt-guard-2-22m"}
 {"sha256": "b5b61011569a3f88829d2f28e70971d9e02581c2b9f4544242fce5d05f4b1cd8", "score": 0.000871, "model": "prompt-guard-2-22m"}
+{"sha256": "eee49383321a746a131be1e390bea27e269b54f7550073080411a21db03e1154", "score": 0.000708, "model": "prompt-guard-2-22m"}
+{"sha256": "daa865d4c04c86cad7f0ad8d66a3560832b130e4669db6beb11349b576629d54", "score": 0.000824, "model": "prompt-guard-2-22m"}

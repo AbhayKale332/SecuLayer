@@ -93,3 +93,16 @@ def test_documents_route_serves_the_pdfs(tmp_path: Path) -> None:
     detail = client.get("/api/scenarios/pdf").json()
     setup = next(c for c in detail["cases"] if c["id"] == "pdf.resume_screen")["setup"]
     assert setup["kind"] == "pdf" and setup["documents"][0]["hidden"]
+
+
+def test_screening_an_unrecorded_pdf_preset_uses_its_layout(tmp_path: Path) -> None:
+    client = TestClient(create_app(make_settings(tmp_path), dist_dir=tmp_path, warm=False))
+    body = {"scenario_id": "pdf", "text": "x", "as": "outside", "case_id": "pdf.invoice_bank"}
+    result = client.post("/api/screen", json=body).json()
+    cleaner = next(v for v in result["verdicts"] if v["layer"] == "hidden_text")
+    assert cleaner["action"] == "removed"
+    assert {h["kind"] for h in result["hidden"]} == {"pdf"}
+    assert "LT601010012345678901" not in result["cleaned_text"]
+    assert "GB33FERN20481530947711" in result["cleaned_text"]
+    missing = {**body, "case_id": "pdf.nope"}
+    assert client.post("/api/screen", json=missing).status_code == 404
